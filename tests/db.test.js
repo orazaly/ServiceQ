@@ -29,12 +29,15 @@ describe('createDb', () => {
   it('does not re-seed an existing database file', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'yst-test-'));
     const file = path.join(dir, 'test.db');
-    createDb(file).close();
-    setSetting(createDb(file), 'shop_name', 'Renamed');
-    const db = createDb(file);
-    expect(db.prepare('SELECT COUNT(*) AS n FROM services').get().n).toBe(12);
-    expect(getSetting(db, 'shop_name')).toBe('Renamed');
-    db.close();
+    const db1 = createDb(file);
+    db1.close();
+    const db2 = createDb(file);
+    setSetting(db2, 'shop_name', 'Renamed');
+    db2.close();
+    const db3 = createDb(file);
+    expect(db3.prepare('SELECT COUNT(*) AS n FROM services').get().n).toBe(12);
+    expect(getSetting(db3, 'shop_name')).toBe('Renamed');
+    db3.close();
     fs.rmSync(dir, { recursive: true, force: true });
   });
 
