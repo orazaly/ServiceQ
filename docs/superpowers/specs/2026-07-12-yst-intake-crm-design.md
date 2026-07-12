@@ -49,8 +49,9 @@ service history. Staff manage everything from an admin panel behind a login.
 - **customers** — id, name, phone (unique; matching key), email?, notes?, created_at
 - **vehicles** — id, customer_id, make_model (free text), size (`sedan` | `suv` |
   `truck_van`), color?, plate?, created_at
-- **services** — id, name_en, name_zh, description_en?, description_zh?,
-  price_sedan, price_suv, price_truck_van, sort_order, active
+- **services** — id, category (`package` | `addon`), name_en, name_zh,
+  description_en?, description_zh?, price_sedan, price_suv, price_truck_van,
+  sort_order, active
 - **orders** — id, customer_id, vehicle_id, status (`waiting` | `in_progress` |
   `done` | `cancelled`), total (snapshot), customer_notes?, staff_notes?,
   created_at, completed_at?
@@ -65,17 +66,28 @@ Rules:
 
 ## Customer Intake Flow (`/`)
 
-Mobile-first, tap-friendly, EN/中文 toggle always in header. Four steps:
+Styled like a fast-food self-order kiosk: full-screen, big touch targets, bold
+service cards with icons, and a persistent order bar — not a boring form.
 
-1. **Vehicle** — size as large cards (Sedan/Coupe, SUV, Truck/Van) + make/model text.
-2. **Services** — bilingual service cards showing the price for the chosen size;
-   multi-select; running total pinned at bottom.
-3. **Your info** — name + phone (required, formatted while typing), optional email
-   and notes. Returning customers matched by phone server-side only — the kiosk
-   never displays existing customer data (privacy).
-4. **Confirm** — summary + "final price confirmed by staff" disclaimer → submit →
-   bilingual "You're checked in!" screen with ticket number (the order id); kiosk
-   auto-resets to step 1 after 15 seconds.
+1. **Attract screen** — full-screen welcome with the shop name and a large
+   "Touch to Start / 轻触开始" prompt; tapping also picks the language (two big
+   buttons: English / 中文). Language stays switchable from the header afterwards.
+2. **Vehicle** — size as three large illustrated cards (Sedan/Coupe, SUV,
+   Truck/Van) + make/model text field, e.g. "C300".
+3. **Menu** — kiosk-style ordering screen: a category rail (Wash Packages /
+   Add-ons) on the side (bottom tabs on phones), a grid of bilingual service cards
+   with icon, name, short description, and the price for the chosen vehicle size.
+   Tapping a card adds it to the order (tap again to remove); a persistent order
+   bar shows item count + running total and a "View Order / 查看订单" button.
+   At least one package is required; add-ons are optional extras (wax, leather,
+   seat shampoo, etc.).
+4. **Order review** — checkout-style summary: line items with remove buttons,
+   total, then "Your info": name + phone (required, formatted while typing),
+   optional email and notes. Returning customers matched by phone server-side
+   only — the kiosk never displays existing customer data (privacy).
+5. **Confirm** — "final price confirmed by staff" disclaimer → submit → bilingual
+   "You're checked in!" screen with ticket number (the order id); kiosk
+   auto-resets to the attract screen after 15 seconds.
 
 ## Admin Panel (`/admin`)
 
@@ -84,13 +96,15 @@ Mobile-first, tap-friendly, EN/中文 toggle always in header. Four steps:
   or cancel. Auto-refresh via polling.
 - **Customers** — search by name/phone; detail shows contact info, vehicles, and
   full service history with totals; editable; "new customer" for phone-in intake.
-- **Services** — edit menu: bilingual names/descriptions, three prices, reorder,
-  activate/deactivate, add.
+- **Services** — edit menu: bilingual names/descriptions, category (package or
+  add-on), three prices, reorder, activate/deactivate, add.
 - **Settings** — change admin password, shop display name, default language.
 
 ## Seed Service Menu (draft — derived from 2025 logs, admin-editable)
 
-Prices are (Sedan / SUV / Truck-Van), anchored on medians from ~570 logged jobs:
+Prices are (Sedan / SUV / Truck-Van), anchored on medians from ~570 logged jobs.
+
+**Wash Packages** (at least one required per order):
 
 | Service (EN) | 中文 | Sedan | SUV | Truck/Van |
 |---|---|---|---|---|
@@ -98,10 +112,20 @@ Prices are (Sedan / SUV / Truck-Van), anchored on medians from ~570 logged jobs:
 | Interior Cleaning | 内饰清洁 | 60 | 70 | 80 |
 | Interior + Exterior Wash (IO) | 内外清洗 | 100 | 120 | 140 |
 | Full Detail (IOS) | 全车精洗 | 180 | 200 | 220 |
-| Full Detail + Leather Care | 精洗+皮革护理 | 230 | 260 | 290 |
 | Interior Steam Clean | 内饰蒸汽清洁 | 140 | 160 | 180 |
-| Exterior Wash + Wax | 外洗+打蜡 | 70 | 80 | 90 |
 | Polish | 抛光 | 150 | 180 | 210 |
+
+**Add-ons** (optional extras, fast-food style; combos from the logs like
+"ios+leather" and "outside + wax" priced as package + add-on):
+
+| Add-on (EN) | 中文 | Sedan | SUV | Truck/Van |
+|---|---|---|---|---|
+| Wax | 打蜡 | 30 | 35 | 40 |
+| Leather Care | 皮革护理 | 50 | 60 | 70 |
+| Seat Shampoo | 座椅清洗 | 40 | 50 | 60 |
+| Quick Interior Steam | 快速蒸汽 | 25 | 30 | 35 |
+| Pet Hair Removal | 宠物毛发清理 | 40 | 50 | 60 |
+| Engine Bay Cleaning | 发动机舱清洁 | 40 | 40 | 40 |
 
 ## Bilingual Support
 
@@ -111,8 +135,9 @@ Prices are (Sedan / SUV / Truck-Van), anchored on medians from ~570 logged jobs:
 
 ## Error Handling
 
-- Server-side validation on every submission: phone format, ≥1 service, vehicle size
-  valid. **Totals recomputed server-side from the DB — client totals never trusted.**
+- Server-side validation on every submission: phone format, ≥1 package (add-ons
+  alone are rejected), vehicle size valid. **Totals recomputed server-side from
+  the DB — client totals never trusted.**
 - Failed submit (Wi-Fi drop): form retains state, shows bilingual retry message.
 - Customer + vehicle + order + items are written in a single SQLite transaction.
 - Server errors logged to `data/logs/` with timestamps.
