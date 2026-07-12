@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import request from 'supertest';
 import { createDb } from '../server/db.js';
 import { createApp } from '../server/app.js';
@@ -43,5 +43,12 @@ describe('admin auth', () => {
     const res = await request(app).get('/api/nope');
     expect(res.status).toBe(404);
     expect(res.body).toEqual({ error: 'Not found' });
+  });
+
+  it('does not start a session-cleanup interval by default (sessionClear: false)', () => {
+    const spy = vi.spyOn(globalThis, 'setInterval');
+    createApp(createDb(':memory:'));
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
   });
 });

@@ -6,6 +6,12 @@ import { fileURLToPath } from 'node:url';
 import { authRoutes } from './auth.js';
 
 const SqliteStore = sqliteStoreFactory(session);
+// better-sqlite3-session-store's `expired.clear` option cannot actually be
+// disabled (`|| true` in its constructor), so opt out by overriding the
+// interval starter — otherwise every createApp() leaks a 15-minute timer.
+class QuietSqliteStore extends SqliteStore {
+  startInterval() {}
+}
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
 export function createApp(db, {
@@ -16,8 +22,9 @@ export function createApp(db, {
 } = {}) {
   const app = express();
   app.use(express.json());
+  const StoreClass = sessionClear ? SqliteStore : QuietSqliteStore;
   app.use(session({
-    store: new SqliteStore({ client: db, expired: { clear: sessionClear, intervalMs: 900000 } }),
+    store: new StoreClass({ client: db, expired: { clear: true, intervalMs: 900000 } }),
     secret: sessionSecret,
     resave: false,
     saveUninitialized: false,
