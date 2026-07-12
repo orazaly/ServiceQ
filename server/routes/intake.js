@@ -55,8 +55,13 @@ export function intakeRoutes(db) {
     if (!name) return res.status(400).json({ error: 'Name is required' });
     if (!phone) return res.status(400).json({ error: 'Valid phone is required' });
     if (!makeModel) return res.status(400).json({ error: 'Vehicle make and model is required' });
-    if (!PRICE_COLUMN[size]) return res.status(400).json({ error: 'Invalid vehicle size' });
+    if (typeof size !== 'string' || !Object.hasOwn(PRICE_COLUMN, size)) {
+      return res.status(400).json({ error: 'Invalid vehicle size' });
+    }
     if (serviceIds.length === 0) return res.status(400).json({ error: 'At least one service is required' });
+    if (!serviceIds.every((id) => Number.isInteger(id))) {
+      return res.status(400).json({ error: 'Unknown or inactive service selected' });
+    }
 
     const placeholders = serviceIds.map(() => '?').join(',');
     const rows = db.prepare(`SELECT * FROM services WHERE active = 1 AND id IN (${placeholders})`).all(...serviceIds);

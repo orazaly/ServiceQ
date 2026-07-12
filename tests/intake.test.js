@@ -106,4 +106,35 @@ describe('POST /api/orders', () => {
     noMm.vehicle = { makeModel: '  ', size: 'sedan' };
     expect((await request(app).post('/api/orders').send(noMm)).status).toBe(400);
   });
+
+  it('rejects prototype-chain size values and non-integer service ids', async () => {
+    const proto = validBody();
+    proto.vehicle = { makeModel: 'Civic', size: 'constructor' };
+    expect((await request(app).post('/api/orders').send(proto)).status).toBe(400);
+    const badIds = validBody();
+    badIds.serviceIds = [{}];
+    expect((await request(app).post('/api/orders').send(badIds)).status).toBe(400);
+  });
+
+  it('rejects a blank name and an empty service list', async () => {
+    const noName = validBody();
+    noName.customer.name = '   ';
+    expect((await request(app).post('/api/orders').send(noName)).status).toBe(400);
+    const noServices = validBody();
+    noServices.serviceIds = [];
+    expect((await request(app).post('/api/orders').send(noServices)).status).toBe(400);
+  });
+
+  it('reuses vehicles case-insensitively and freezes item prices at order time', async () => {
+    await request(app).post('/api/orders').send(validBody());
+    const upper = validBody();
+    upper.vehicle = { makeModel: 'TESLA MODEL 3', size: 'sedan' };
+    const res = await request(app).post('/api/orders').send(upper);
+    expect(res.status).toBe(201);
+    expect(db.prepare('SELECT COUNT(*) AS n FROM vehicles').get().n).toBe(1);
+    const before = db.prepare('SELECT price FROM order_items WHERE order_id = ? ORDER BY id').all(res.body.orderId);
+    db.prepare('UPDATE services SET price_sedan = price_sedan + 1000').run();
+    const after = db.prepare('SELECT price FROM order_items WHERE order_id = ? ORDER BY id').all(res.body.orderId);
+    expect(after).toEqual(before);
+  });
 });
