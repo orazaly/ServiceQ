@@ -4,6 +4,7 @@ import sqliteStoreFactory from 'better-sqlite3-session-store';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { authRoutes } from './auth.js';
+import { intakeRoutes } from './routes/intake.js';
 
 const SqliteStore = sqliteStoreFactory(session);
 // better-sqlite3-session-store's `expired.clear` option cannot actually be
@@ -31,6 +32,7 @@ export function createApp(db, {
     cookie: { maxAge: 8 * 60 * 60 * 1000 },
   }));
 
+  app.use('/api', intakeRoutes(db));
   app.use('/api/admin', authRoutes(db));
 
   // NOTE: this /api 404 must stay AFTER every API route mount.
