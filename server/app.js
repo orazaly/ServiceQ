@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { authRoutes } from './auth.js';
 import { intakeRoutes } from './routes/intake.js';
 import { adminOrderRoutes } from './routes/admin-orders.js';
+import { adminCustomerRoutes } from './routes/admin-customers.js';
 
 const SqliteStore = sqliteStoreFactory(session);
 // better-sqlite3-session-store's `expired.clear` option cannot actually be
@@ -36,6 +37,7 @@ export function createApp(db, {
   app.use('/api', intakeRoutes(db));
   app.use('/api/admin', authRoutes(db));
   app.use('/api/admin/orders', adminOrderRoutes(db));
+  app.use('/api/admin/customers', adminCustomerRoutes(db));
 
   // NOTE: this /api 404 must stay AFTER every API route mount.
   // Tasks 3-6 insert their app.use(...) mounts ABOVE this line.
