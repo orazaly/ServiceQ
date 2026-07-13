@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useI18n } from '../i18n.jsx';
 
-export default function Login() {
+export default function Login({ onSuccess }) {
   const { t } = useI18n();
   const navigate = useNavigate();
   const [username, setUsername] = useState('admin');
@@ -14,7 +14,7 @@ export default function Login() {
     e.preventDefault();
     try {
       await api('/api/admin/login', { method: 'POST', body: { username, password } });
-      navigate('/admin');
+      if (onSuccess) onSuccess(); else navigate('/admin');
     } catch {
       setError(t('admin.loginFailed'));
     }
