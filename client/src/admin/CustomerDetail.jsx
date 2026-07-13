@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useI18n } from '../i18n.jsx';
 import { fmtPrice } from '../format.js';
-import { STATUS_LABEL } from './labels.js';
+import { STATUS_LABEL, SIZE_LABEL } from './labels.js';
 
 export default function CustomerDetail({ isNew = false }) {
   const { t, lang } = useI18n();
@@ -61,7 +61,7 @@ export default function CustomerDetail({ isNew = false }) {
           <div className="card panel">
             <h3>{t('admin.vehicles')}</h3>
             {detail.vehicles.map((v) => (
-              <p key={v.id}>{v.makeModel} <span className="badge">{v.size}</span></p>
+              <p key={v.id}>{v.makeModel} <span className="badge">{t(SIZE_LABEL[v.size])}</span></p>
             ))}
           </div>
           <div className="card panel">

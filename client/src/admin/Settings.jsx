@@ -5,18 +5,24 @@ import { useI18n } from '../i18n.jsx';
 export default function Settings() {
   const { t } = useI18n();
   const [form, setForm] = useState({ shopName: '', defaultLanguage: 'en' });
-  const [saved, setSaved] = useState('');
+  const [saved, setSaved] = useState(null);
   const [pw, setPw] = useState({ currentPassword: '', newPassword: '' });
   const [pwMsg, setPwMsg] = useState({ text: '', ok: true });
 
   useEffect(() => {
-    api('/api/admin/settings').then((s) => setForm({ shopName: s.shopName, defaultLanguage: s.defaultLanguage }));
+    api('/api/admin/settings')
+      .then((s) => setForm({ shopName: s.shopName, defaultLanguage: s.defaultLanguage }))
+      .catch(() => {});
   }, []);
 
   const save = async (e) => {
     e.preventDefault();
-    await api('/api/admin/settings', { method: 'PATCH', body: form });
-    setSaved(t('admin.saved'));
+    try {
+      await api('/api/admin/settings', { method: 'PATCH', body: form });
+      setSaved({ text: t('admin.saved'), ok: true });
+    } catch (err) {
+      setSaved({ text: err.message, ok: false });
+    }
   };
 
   const changePw = async (e) => {
@@ -43,7 +49,7 @@ export default function Settings() {
             <option value="zh">中文</option>
           </select>
         </label>
-        <button className="btn btn-primary" type="submit">{t('common.save')}</button> <span className="success">{saved}</span>
+        <button className="btn btn-primary" type="submit">{t('common.save')}</button> {saved && <span className={saved.ok ? 'success' : 'error'}>{saved.text}</span>}
       </form>
       <form className="card panel" onSubmit={changePw}>
         <h3>{t('admin.changePassword')}</h3>
