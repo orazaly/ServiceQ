@@ -126,6 +126,13 @@
     "currentPassword": "Current password",
     "newPassword": "New password (min 8 characters)",
     "passwordChanged": "Password updated.",
-    "saved": "Saved."
+    "saved": "Saved.",
+    "inspection": "Inspection",
+    "photos": "Photos",
+    "signature": "Signature",
+    "signedAt": "Signed",
+    "disclaimer": "Disclaimer signed",
+    "disclaimerEn": "Disclaimer text (EN)",
+    "disclaimerZh": "Disclaimer text (中文)"
   }
 }

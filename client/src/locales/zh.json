@@ -126,6 +126,13 @@
     "currentPassword": "当前密码",
     "newPassword": "新密码（至少8位）",
     "passwordChanged": "密码已修改。",
-    "saved": "已保存。"
+    "saved": "已保存。",
+    "inspection": "车辆检查",
+    "photos": "照片",
+    "signature": "签名",
+    "signedAt": "签署时间",
+    "disclaimer": "已签署免责声明",
+    "disclaimerEn": "免责声明文本（英文）",
+    "disclaimerZh": "免责声明文本（中文）"
   }
 }

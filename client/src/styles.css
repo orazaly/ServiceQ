@@ -118,3 +118,4 @@ table.list tr:hover td { background: #f6f9fc; }
 .disclaimer-box { max-height: 180px; overflow-y: auto; background: #fafafa; font-size: 0.95rem; }
 .sig-wrap { margin: 0.5rem 0 1rem; }
 .sig-pad { border: 2px dashed #bbb; border-radius: 8px; width: 100%; max-width: 600px; touch-action: none; background: #fff; }
+.sig-view { max-width: 320px; border: 1px solid #ddd; border-radius: 6px; background: #fff; }

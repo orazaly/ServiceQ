@@ -80,6 +80,28 @@ export default function OrderDetail() {
             <p>{order.vehicle.makeModel} ({t(SIZE_LABEL[order.vehicle.size])})</p>
             {order.customerNotes && <p><strong>{t('admin.customerNotes')}:</strong> {order.customerNotes}</p>}
           </div>
+          {(order.photos?.length > 0 || order.hasSignature || order.inspectionNotes) && (
+            <div className="card panel">
+              <h3>{t('admin.inspection')}</h3>
+              {order.inspectionNotes && <p>{order.inspectionNotes}</p>}
+              {order.photos?.length > 0 && (
+                <div className="photo-thumbs">
+                  {order.photos.map((p) => (
+                    <a key={p.id} href={`/api/admin/orders/${order.id}/photos/${p.id}`} target="_blank" rel="noreferrer">
+                      <img src={`/api/admin/orders/${order.id}/photos/${p.id}`} alt={p.label || 'photo'} />
+                    </a>
+                  ))}
+                </div>
+              )}
+              {order.hasSignature && (
+                <p><strong>{t('admin.signature')}:</strong><br />
+                  <img className="sig-view" src={`/api/admin/orders/${order.id}/signature`} alt="signature" />
+                </p>
+              )}
+              {order.signedAt && <p><small>{t('admin.signedAt')}: {order.signedAt}</small></p>}
+              {order.disclaimerText && <p><small><strong>{t('admin.disclaimer')}:</strong> {order.disclaimerText}</small></p>}
+            </div>
+          )}
           <div className="card panel">
             <h3>{t('admin.staffNotes')}</h3>
             <textarea rows="3" value={staffNotes} onChange={(e) => setStaffNotes(e.target.value)} />
