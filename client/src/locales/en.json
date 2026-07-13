@@ -52,7 +52,15 @@
     "checkedIn": "You're checked in!",
     "ticket": "Your ticket number",
     "pleaseWait": "Please have a seat — we'll take it from here.",
-    "newOrder": "New Order"
+    "newOrder": "New Order",
+    "inspection": "Vehicle Inspection",
+    "angleFront": "Front",
+    "angleRear": "Rear",
+    "angleLeft": "Left",
+    "angleRight": "Right",
+    "addPhoto": "Add photo",
+    "inspectionNotes": "Inspection notes",
+    "inspectionNotesPlaceholder": "e.g. dent on left door, cracked windshield"
   },
   "admin": {
     "login": "Admin Login",

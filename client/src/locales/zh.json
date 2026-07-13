@@ -52,7 +52,15 @@
     "checkedIn": "您已成功登记！",
     "ticket": "您的取车号",
     "pleaseWait": "请稍作休息，我们马上为您服务。",
-    "newOrder": "新订单"
+    "newOrder": "新订单",
+    "inspection": "车辆检查",
+    "angleFront": "前部",
+    "angleRear": "后部",
+    "angleLeft": "左侧",
+    "angleRight": "右侧",
+    "addPhoto": "添加照片",
+    "inspectionNotes": "检查备注",
+    "inspectionNotesPlaceholder": "例如：左门凹陷、挡风玻璃开裂"
   },
   "admin": {
     "login": "管理员登录",
