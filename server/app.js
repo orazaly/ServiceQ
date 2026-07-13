@@ -1,6 +1,8 @@
 import express from 'express';
 import session from 'express-session';
 import sqliteStoreFactory from 'better-sqlite3-session-store';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { authRoutes } from './auth.js';
@@ -24,7 +26,9 @@ export function createApp(db, {
   logger = { error() {} },
   serveClient = false,
   sessionClear = false,
+  uploadsDir,
 } = {}) {
+  const resolvedUploads = uploadsDir || fs.mkdtempSync(path.join(os.tmpdir(), 'yst-uploads-'));
   const app = express();
   app.use(express.json());
   const StoreClass = sessionClear ? SqliteStore : QuietSqliteStore;
@@ -36,9 +40,9 @@ export function createApp(db, {
     cookie: { maxAge: 8 * 60 * 60 * 1000 },
   }));
 
-  app.use('/api', intakeRoutes(db));
+  app.use('/api', intakeRoutes(db, { uploadsDir: resolvedUploads }));
   app.use('/api/admin', authRoutes(db));
-  app.use('/api/admin/orders', adminOrderRoutes(db));
+  app.use('/api/admin/orders', adminOrderRoutes(db, { uploadsDir: resolvedUploads }));
   app.use('/api/admin/customers', adminCustomerRoutes(db));
   app.use('/api/admin/services', adminServiceRoutes(db));
   app.use('/api/admin/settings', adminSettingsRoutes(db));

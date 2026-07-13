@@ -26,8 +26,9 @@ pre-filled with sample customers and orders — safe for demos and testing.
 
 ## Backup
 
-All data lives in `data/yst.db`. To back up, copy that file somewhere safe
-while the server is stopped.
+All data lives in the `data/` folder — the `yst.db` database plus the
+`uploads/` folder of inspection photos and signatures. To back up, copy the
+whole `data/` folder somewhere safe while the server is stopped.
 
 ## Development
 

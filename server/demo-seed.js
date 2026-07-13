@@ -1,3 +1,5 @@
+import { getSetting } from './db.js';
+
 export function seedDemo(db) {
   if (db.prepare('SELECT COUNT(*) AS n FROM customers').get().n > 0) return;
   const svc = (nameEn) => db.prepare('SELECT * FROM services WHERE name_en = ?').get(nameEn);
@@ -24,5 +26,9 @@ export function seedDemo(db) {
       const o = addOrder.run(c.lastInsertRowid, v.lastInsertRowid, p.status, total, p.status);
       for (const r of rows) addItem.run(o.lastInsertRowid, r.id, r.name_en, r.name_zh, r[col]);
     }
+
+    db.prepare(`UPDATE orders SET inspection_notes = ?, disclaimer_text = ?, signed_at = datetime('now','localtime')
+                WHERE status = 'done'`)
+      .run('Pre-existing scratch on rear bumper (noted at intake).', getSetting(db, 'disclaimer_en'));
   })();
 }

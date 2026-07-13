@@ -1,5 +1,6 @@
 import { useI18n } from '../i18n.jsx';
 import KioskHeader from './KioskHeader.jsx';
+import MakeModelPicker from './MakeModelPicker.jsx';
 
 const SIZES = [
   { key: 'sedan', icon: '🚗', labelKey: 'kiosk.sizeSedan' },
@@ -9,6 +10,8 @@ const SIZES = [
 
 export default function VehicleStep({ vehicle, setVehicle, onBack, onNext }) {
   const { t } = useI18n();
+  const setMakeModel = ({ make, model }) =>
+    setVehicle({ ...vehicle, make, model, makeModel: `${make} ${model}`.trim() });
   const ready = vehicle.size && vehicle.makeModel.trim();
   return (
     <div className="kiosk">
@@ -24,13 +27,7 @@ export default function VehicleStep({ vehicle, setVehicle, onBack, onNext }) {
           </button>
         ))}
       </div>
-      <label className="field">{t('kiosk.makeModel')}
-        <input
-          value={vehicle.makeModel}
-          placeholder={t('kiosk.makeModelPlaceholder')}
-          onChange={(e) => setVehicle({ ...vehicle, makeModel: e.target.value })}
-        />
-      </label>
+      <MakeModelPicker make={vehicle.make} model={vehicle.model} onChange={setMakeModel} />
       <div className="order-bar">
         <button className="btn btn-primary btn-xl" disabled={!ready} onClick={onNext}>{t('common.next')}</button>
       </div>

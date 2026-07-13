@@ -14,7 +14,7 @@ export function serviceJson(row) {
 
 export function orderJson(db, id) {
   const o = db.prepare(`
-    SELECT o.*, c.name AS c_name, c.phone AS c_phone, v.make_model, v.size
+    SELECT o.*, c.name AS c_name, c.phone AS c_phone, v.make_model, v.make, v.model, v.size
     FROM orders o
     JOIN customers c ON c.id = o.customer_id
     JOIN vehicles v ON v.id = o.vehicle_id
@@ -29,10 +29,14 @@ export function orderJson(db, id) {
     total: o.total,
     customerNotes: o.customer_notes,
     staffNotes: o.staff_notes,
+    inspectionNotes: o.inspection_notes,
+    signedAt: o.signed_at,
+    disclaimerText: o.disclaimer_text,
+    hasSignature: !!o.signature_path,
     createdAt: o.created_at,
     completedAt: o.completed_at,
     customer: { id: o.customer_id, name: o.c_name, phone: o.c_phone },
-    vehicle: { id: o.vehicle_id, makeModel: o.make_model, size: o.size },
+    vehicle: { id: o.vehicle_id, makeModel: o.make_model, make: o.make, model: o.model, size: o.size },
     items,
   };
 }
