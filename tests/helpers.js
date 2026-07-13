@@ -8,7 +8,8 @@ export async function loginAgent(app) {
 
 export async function submitOrder(app, db, overrides = {}) {
   const pkg = db.prepare("SELECT id FROM services WHERE category = 'package' ORDER BY sort_order LIMIT 1").get().id;
-  return request(app).post('/api/orders').send({
+  const agent = await loginAgent(app);
+  return agent.post('/api/orders').send({
     customer: { name: 'Test Person', phone: '6475551234' },
     vehicle: { makeModel: 'Civic', size: 'sedan' },
     serviceIds: [pkg],

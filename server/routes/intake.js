@@ -1,6 +1,7 @@
 import express from 'express';
 import { getSetting } from '../db.js';
 import { serviceJson } from '../serialize.js';
+import { requireAdmin } from '../auth.js';
 
 const PRICE_COLUMN = { sedan: 'price_sedan', suv: 'price_suv', truck_van: 'price_truck_van' };
 
@@ -43,7 +44,7 @@ export function intakeRoutes(db) {
     res.json(rows.map(serviceJson));
   });
 
-  router.post('/orders', (req, res) => {
+  router.post('/orders', requireAdmin, (req, res) => {
     const body = req.body || {};
     const name = String(body.customer?.name || '').trim();
     const phone = normalizePhone(body.customer?.phone);
@@ -74,6 +75,21 @@ export function intakeRoutes(db) {
       customerNotes: String(body.customerNotes || '').trim() || null,
     });
     res.status(201).json(result);
+  });
+
+  router.get('/customers/lookup', requireAdmin, (req, res) => {
+    const phone = normalizePhone(req.query.phone);
+    if (!phone) return res.json({ found: false });
+    const cust = db.prepare('SELECT * FROM customers WHERE phone = ?').get(phone);
+    if (!cust) return res.json({ found: false });
+    const vehicles = db.prepare('SELECT id, make, model, make_model, size FROM vehicles WHERE customer_id = ? ORDER BY id')
+      .all(cust.id)
+      .map((v) => ({ id: v.id, make: v.make, model: v.model, makeModel: v.make_model, size: v.size }));
+    const hasMembership = !!db.prepare('SELECT 1 FROM memberships WHERE customer_id = ? LIMIT 1').get(cust.id);
+    res.json({
+      found: true,
+      customer: { id: cust.id, name: cust.name, phone: cust.phone, email: cust.email, vehicles, hasMembership },
+    });
   });
 
   return router;
