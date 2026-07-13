@@ -19,7 +19,7 @@ export function adminServiceRoutes(db) {
   router.post('/', (req, res) => {
     const b = req.body || {};
     if (!CATEGORIES.includes(b.category)) return res.status(400).json({ error: 'Invalid category' });
-    if (!String(b.nameEn || '').trim() || !String(b.nameZh || '').trim()) {
+    if (typeof b.nameEn !== 'string' || !b.nameEn.trim() || typeof b.nameZh !== 'string' || !b.nameZh.trim()) {
       return res.status(400).json({ error: 'Names in both languages are required' });
     }
     if (![b.priceSedan, b.priceSuv, b.priceTruckVan].every(validPrice)) {
@@ -49,15 +49,18 @@ export function adminServiceRoutes(db) {
       if (b[k] !== undefined && !validPrice(b[k])) return res.status(400).json({ error: 'Prices must be non-negative numbers' });
     }
     for (const k of ['nameEn', 'nameZh']) {
-      if (b[k] !== undefined && !String(b[k]).trim()) return res.status(400).json({ error: 'Names cannot be empty' });
+      if (b[k] !== undefined && (typeof b[k] !== 'string' || !b[k].trim())) {
+        return res.status(400).json({ error: 'Names cannot be empty' });
+      }
     }
+    const cleanText = (v, prev) => (v === undefined ? prev : v === null ? null : String(v).trim() || null);
     const updated = {
       id,
       category: b.category ?? row.category,
       name_en: b.nameEn !== undefined ? b.nameEn.trim() : row.name_en,
       name_zh: b.nameZh !== undefined ? b.nameZh.trim() : row.name_zh,
-      description_en: b.descriptionEn !== undefined ? String(b.descriptionEn).trim() || null : row.description_en,
-      description_zh: b.descriptionZh !== undefined ? String(b.descriptionZh).trim() || null : row.description_zh,
+      description_en: cleanText(b.descriptionEn, row.description_en),
+      description_zh: cleanText(b.descriptionZh, row.description_zh),
       price_sedan: b.priceSedan ?? row.price_sedan,
       price_suv: b.priceSuv ?? row.price_suv,
       price_truck_van: b.priceTruckVan ?? row.price_truck_van,

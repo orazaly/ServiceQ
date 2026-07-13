@@ -46,6 +46,18 @@ describe('admin services API', () => {
     const publicMenu = await request(app).get('/api/services');
     expect(publicMenu.body).toHaveLength(11);
   });
+
+  it('rejects non-string names and clears descriptions with explicit null', async () => {
+    const agent = await loginAgent(app);
+    expect((await agent.post('/api/admin/services').send({ category: 'addon', nameEn: 12345, nameZh: 'X', priceSedan: 1, priceSuv: 1, priceTruckVan: 1 })).status).toBe(400);
+    expect((await agent.patch('/api/admin/services/1').send({ nameEn: {} })).status).toBe(400);
+    const set = await agent.patch('/api/admin/services/1').send({ descriptionEn: 'temp', descriptionZh: '临时' });
+    expect(set.body.descriptionEn).toBe('temp');
+    const cleared = await agent.patch('/api/admin/services/1').send({ descriptionEn: null, descriptionZh: null });
+    expect(cleared.body.descriptionEn).toBeNull();
+    expect(cleared.body.descriptionZh).toBeNull();
+    expect((await agent.patch('/api/admin/services/9999').send({ priceSedan: 5 })).status).toBe(404);
+  });
 });
 
 describe('admin settings API', () => {
@@ -69,5 +81,12 @@ describe('admin settings API', () => {
     const fresh = request.agent(app);
     expect((await fresh.post('/api/admin/login').send({ username: 'admin', password: 'newpass-123' })).status).toBe(200);
     expect((await fresh.post('/api/admin/login').send({ username: 'admin', password: 'admin123' })).status).toBe(401);
+  });
+
+  it('rejects null or non-string shop name and 401s without a session', async () => {
+    const agent = await loginAgent(app);
+    expect((await agent.patch('/api/admin/settings').send({ shopName: null })).status).toBe(400);
+    expect((await agent.patch('/api/admin/settings').send({ shopName: '  ' })).status).toBe(400);
+    expect((await request(app).patch('/api/admin/settings').send({ shopName: 'X' })).status).toBe(401);
   });
 });

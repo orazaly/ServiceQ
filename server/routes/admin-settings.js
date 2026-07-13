@@ -18,9 +18,10 @@ export function adminSettingsRoutes(db) {
   router.patch('/', (req, res) => {
     const b = req.body || {};
     if (b.shopName !== undefined) {
-      const v = String(b.shopName).trim();
-      if (!v) return res.status(400).json({ error: 'Shop name cannot be empty' });
-      setSetting(db, 'shop_name', v);
+      if (typeof b.shopName !== 'string' || !b.shopName.trim()) {
+        return res.status(400).json({ error: 'Shop name cannot be empty' });
+      }
+      setSetting(db, 'shop_name', b.shopName.trim());
     }
     if (b.defaultLanguage !== undefined) {
       if (!['en', 'zh'].includes(b.defaultLanguage)) return res.status(400).json({ error: 'Invalid language' });
