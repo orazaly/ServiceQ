@@ -7,7 +7,7 @@ const escapeLike = (s) => s.replace(/[\\%_]/g, (c) => '\\' + c);
 
 function vehiclesFor(db, customerId) {
   return db.prepare('SELECT * FROM vehicles WHERE customer_id = ? ORDER BY id').all(customerId)
-    .map((v) => ({ id: v.id, makeModel: v.make_model, size: v.size }));
+    .map((v) => ({ id: v.id, make: v.make, model: v.model, makeModel: v.make_model, size: v.size }));
 }
 
 function customerJson(db, row) {

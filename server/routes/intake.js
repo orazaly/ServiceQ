@@ -13,7 +13,7 @@ export function normalizePhone(raw) {
 export function intakeRoutes(db) {
   const router = express.Router();
 
-  const runCreateOrder = db.transaction(({ name, phone, email, makeModel, size, rows, sizeCol, customerNotes }) => {
+  const runCreateOrder = db.transaction(({ name, phone, email, makeModel, make, model, size, rows, sizeCol, customerNotes }) => {
     let cust = db.prepare('SELECT * FROM customers WHERE phone = ?').get(phone);
     if (!cust) {
       const info = db.prepare('INSERT INTO customers (name, phone, email) VALUES (?,?,?)').run(name, phone, email);
@@ -22,7 +22,8 @@ export function intakeRoutes(db) {
     let veh = db.prepare('SELECT * FROM vehicles WHERE customer_id = ? AND lower(make_model) = lower(?) AND size = ?')
       .get(cust.id, makeModel, size);
     if (!veh) {
-      const info = db.prepare('INSERT INTO vehicles (customer_id, make_model, size) VALUES (?,?,?)').run(cust.id, makeModel, size);
+      const info = db.prepare('INSERT INTO vehicles (customer_id, make_model, make, model, size) VALUES (?,?,?,?,?)')
+        .run(cust.id, makeModel, make, model, size);
       veh = { id: Number(info.lastInsertRowid) };
     }
     const total = rows.reduce((sum, s) => sum + s[sizeCol], 0);
@@ -50,6 +51,8 @@ export function intakeRoutes(db) {
     const phone = normalizePhone(body.customer?.phone);
     const email = String(body.customer?.email || '').trim() || null;
     const makeModel = String(body.vehicle?.makeModel || '').trim();
+    const make = String(body.vehicle?.make || '').trim() || null;
+    const model = String(body.vehicle?.model || '').trim() || null;
     const size = body.vehicle?.size;
     const serviceIds = Array.isArray(body.serviceIds) ? [...new Set(body.serviceIds)] : [];
 
@@ -70,7 +73,7 @@ export function intakeRoutes(db) {
     if (!rows.some((r) => r.category === 'package')) return res.status(400).json({ error: 'At least one wash package is required' });
 
     const result = runCreateOrder({
-      name, phone, email, makeModel, size,
+      name, phone, email, makeModel, make, model, size,
       rows, sizeCol: PRICE_COLUMN[size],
       customerNotes: String(body.customerNotes || '').trim() || null,
     });
