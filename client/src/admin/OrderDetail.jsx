@@ -21,7 +21,7 @@ export default function OrderDetail() {
   const [staffNotes, setStaffNotes] = useState('');
   const [services, setServices] = useState([]);
   const [addId, setAddId] = useState('');
-  const [msg, setMsg] = useState('');
+  const [msg, setMsg] = useState(null);
 
   useEffect(() => {
     api(`/api/admin/orders/${id}`).then((o) => {
@@ -35,14 +35,29 @@ export default function OrderDetail() {
   if (!order) return <p>{t('common.loading')}</p>;
 
   const applyOrder = (o) => { setOrder(o); setItems(o.items); };
-  const setStatus = async (status) => applyOrder(await api(`/api/admin/orders/${id}`, { method: 'PATCH', body: { status } }));
+  const setStatus = async (status) => {
+    try {
+      applyOrder(await api(`/api/admin/orders/${id}`, { method: 'PATCH', body: { status } }));
+      setMsg(null);
+    } catch (err) {
+      setMsg({ text: err.message, ok: false });
+    }
+  };
   const saveNotes = async () => {
-    applyOrder(await api(`/api/admin/orders/${id}`, { method: 'PATCH', body: { staffNotes } }));
-    setMsg(t('admin.saved'));
+    try {
+      applyOrder(await api(`/api/admin/orders/${id}`, { method: 'PATCH', body: { staffNotes } }));
+      setMsg({ text: t('admin.saved'), ok: true });
+    } catch (err) {
+      setMsg({ text: err.message, ok: false });
+    }
   };
   const saveItems = async () => {
-    applyOrder(await api(`/api/admin/orders/${id}/items`, { method: 'PUT', body: { items } }));
-    setMsg(t('admin.saved'));
+    try {
+      applyOrder(await api(`/api/admin/orders/${id}/items`, { method: 'PUT', body: { items } }));
+      setMsg({ text: t('admin.saved'), ok: true });
+    } catch (err) {
+      setMsg({ text: err.message, ok: false });
+    }
   };
   const addItem = () => {
     const svc = services.find((s) => s.id === Number(addId));
@@ -102,8 +117,8 @@ export default function OrderDetail() {
             <button className="btn" onClick={addItem}>{t('admin.addItem')}</button>
           </div>
           <p>
-            <button className="btn btn-primary" onClick={saveItems}>{t('admin.saveItems')}</button>{' '}
-            <span className="success">{msg}</span>
+            <button className="btn btn-primary" onClick={saveItems} disabled={items.length === 0}>{t('admin.saveItems')}</button>{' '}
+            {msg && <span className={msg.ok ? 'success' : 'error'}>{msg.text}</span>}
           </p>
         </div>
       </div>
