@@ -5,30 +5,25 @@ import { fmtPrice, fmtPhone } from '../format.js';
 import { priceFor } from './price.js';
 import KioskHeader from './KioskHeader.jsx';
 
-export default function ReviewStep({ services, vehicle, cart, setCart, onBack, onDone }) {
+export default function ReviewStep({ services, customer, vehicle, cart, setCart, onBack, onDone }) {
   const { t, lang } = useI18n();
-  const [info, setInfo] = useState({ name: '', phone: '', email: '', notes: '' });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const selected = services.filter((s) => cart.includes(s.id));
   const total = selected.reduce((sum, s) => sum + priceFor(s, vehicle.size), 0);
   const hasPackage = selected.some((s) => s.category === 'package');
-  const phoneDigits = info.phone.replace(/\D/g, '');
 
   const submit = async () => {
-    if (!info.name.trim()) return setError(t('kiosk.errName'));
-    if (phoneDigits.length < 10 || phoneDigits.length > 11) return setError(t('kiosk.errPhone'));
     setError('');
     setSubmitting(true);
     try {
       const res = await api('/api/orders', {
         method: 'POST',
         body: {
-          customer: { name: info.name.trim(), phone: phoneDigits, email: info.email.trim() },
-          vehicle: { makeModel: vehicle.makeModel.trim(), size: vehicle.size },
+          customer: { name: customer.name.trim(), phone: customer.phone, email: (customer.email || '').trim() },
+          vehicle: { makeModel: vehicle.makeModel.trim(), make: vehicle.make || null, model: vehicle.model || null, size: vehicle.size },
           serviceIds: cart,
-          customerNotes: info.notes.trim(),
         },
       });
       onDone(res.orderId);
@@ -53,19 +48,8 @@ export default function ReviewStep({ services, vehicle, cart, setCart, onBack, o
         <div className="review-total"><span>{t('kiosk.total')}</span><span>{fmtPrice(total)}</span></div>
       </div>
       <div className="card review-form">
-        <h3>{t('kiosk.yourInfo')}</h3>
-        <label className="field">{t('kiosk.name')}
-          <input value={info.name} onChange={(e) => setInfo({ ...info, name: e.target.value })} />
-        </label>
-        <label className="field">{t('kiosk.phone')}
-          <input inputMode="tel" value={info.phone} onChange={(e) => setInfo({ ...info, phone: fmtPhone(e.target.value) })} />
-        </label>
-        <label className="field">{t('kiosk.email')}
-          <input inputMode="email" value={info.email} onChange={(e) => setInfo({ ...info, email: e.target.value })} />
-        </label>
-        <label className="field">{t('kiosk.notes')}
-          <input placeholder={t('kiosk.notesPlaceholder')} value={info.notes} onChange={(e) => setInfo({ ...info, notes: e.target.value })} />
-        </label>
+        <h3>{customer.name} · {fmtPhone(customer.phone)}</h3>
+        <p>{vehicle.makeModel}</p>
         {error && <p className="error">{error}</p>}
         <p className="disclaimer">{t('kiosk.priceDisclaimer')}</p>
       </div>
