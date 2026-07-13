@@ -34,7 +34,9 @@ export default function OrderDetail() {
 
   if (!order) return <p>{t('common.loading')}</p>;
 
-  const applyOrder = (o) => { setOrder(o); setItems(o.items); };
+  // PATCH/PUT order responses (orderJson) omit `photos` — only GET /:id includes them.
+  // Preserve the already-loaded photos so thumbnails don't vanish after a save/status action.
+  const applyOrder = (o) => { setOrder((prev) => ({ ...o, photos: o.photos ?? prev?.photos })); setItems(o.items); };
   const setStatus = async (status) => {
     try {
       applyOrder(await api(`/api/admin/orders/${id}`, { method: 'PATCH', body: { status } }));
