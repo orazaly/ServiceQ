@@ -13,7 +13,12 @@ export default function SignaturePad({ onChange }) {
     const pos = (e) => {
       const r = canvas.getBoundingClientRect();
       const pt = e.touches ? e.touches[0] : e;
-      return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+      // Scale from rendered CSS size to the canvas's internal pixel buffer so
+      // strokes land under the finger/cursor even when the pad renders narrower
+      // than 600px (portrait/narrow tablets) — a signature must be accurate.
+      const scaleX = canvas.width / r.width;
+      const scaleY = canvas.height / r.height;
+      return { x: (pt.clientX - r.left) * scaleX, y: (pt.clientY - r.top) * scaleY };
     };
     const start = (e) => { drawing.current = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); };
     const move = (e) => { if (!drawing.current) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); e.preventDefault(); };
