@@ -1,0 +1,112 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { api } from '../api.js';
+import { useI18n } from '../i18n.jsx';
+import { fmtPrice, fmtPhone } from '../format.js';
+import { priceFor } from '../kiosk/price.js';
+import { STATUS_LABEL, SIZE_LABEL } from './labels.js';
+
+const ACTIONS = {
+  waiting: [['in_progress', 'admin.startJob'], ['cancelled', 'admin.cancelOrder']],
+  in_progress: [['done', 'admin.markDone'], ['cancelled', 'admin.cancelOrder']],
+  done: [['in_progress', 'admin.reopen']],
+  cancelled: [['waiting', 'admin.reopen']],
+};
+
+export default function OrderDetail() {
+  const { t, lang } = useI18n();
+  const { id } = useParams();
+  const [order, setOrder] = useState(null);
+  const [items, setItems] = useState([]);
+  const [staffNotes, setStaffNotes] = useState('');
+  const [services, setServices] = useState([]);
+  const [addId, setAddId] = useState('');
+  const [msg, setMsg] = useState('');
+
+  useEffect(() => {
+    api(`/api/admin/orders/${id}`).then((o) => {
+      setOrder(o);
+      setItems(o.items);
+      setStaffNotes(o.staffNotes || '');
+    });
+    api('/api/services').then(setServices).catch(() => {});
+  }, [id]);
+
+  if (!order) return <p>{t('common.loading')}</p>;
+
+  const applyOrder = (o) => { setOrder(o); setItems(o.items); };
+  const setStatus = async (status) => applyOrder(await api(`/api/admin/orders/${id}`, { method: 'PATCH', body: { status } }));
+  const saveNotes = async () => {
+    applyOrder(await api(`/api/admin/orders/${id}`, { method: 'PATCH', body: { staffNotes } }));
+    setMsg(t('admin.saved'));
+  };
+  const saveItems = async () => {
+    applyOrder(await api(`/api/admin/orders/${id}/items`, { method: 'PUT', body: { items } }));
+    setMsg(t('admin.saved'));
+  };
+  const addItem = () => {
+    const svc = services.find((s) => s.id === Number(addId));
+    if (!svc) return;
+    setItems([...items, { serviceId: svc.id, nameEn: svc.nameEn, nameZh: svc.nameZh, price: priceFor(svc, order.vehicle.size) }]);
+  };
+
+  return (
+    <div>
+      <p><Link to="/admin">← {t('admin.queue')}</Link></p>
+      <h2>
+        {t('admin.ticket')} #{order.id}{' '}
+        <span className={`badge ${order.status}`}>{t(STATUS_LABEL[order.status])}</span>
+      </h2>
+      <div className="detail-grid">
+        <div>
+          <div className="card panel">
+            <h3>{t('admin.customer')}</h3>
+            <p>{order.customer.name} · {fmtPhone(order.customer.phone)}</p>
+            <p>{order.vehicle.makeModel} ({t(SIZE_LABEL[order.vehicle.size])})</p>
+            {order.customerNotes && <p><strong>{t('admin.customerNotes')}:</strong> {order.customerNotes}</p>}
+          </div>
+          <div className="card panel">
+            <h3>{t('admin.staffNotes')}</h3>
+            <textarea rows="3" value={staffNotes} onChange={(e) => setStaffNotes(e.target.value)} />
+            <p><button className="btn" onClick={saveNotes}>{t('admin.saveNotes')}</button></p>
+          </div>
+          <div className="status-row">
+            {ACTIONS[order.status].map(([status, key]) => (
+              <button
+                key={status}
+                className={status === 'cancelled' ? 'btn btn-danger' : 'btn btn-primary'}
+                onClick={() => setStatus(status)}
+              >{t(key)}</button>
+            ))}
+          </div>
+        </div>
+        <div className="card panel">
+          <h3>{t('admin.items')} — {fmtPrice(items.reduce((s, i) => s + Number(i.price || 0), 0))}</h3>
+          {items.map((it, idx) => (
+            <div className="item-row" key={idx}>
+              <span className="name">{lang === 'zh' ? it.nameZh : it.nameEn}</span>
+              <input
+                className="price-input" type="number" min="0" step="1" value={it.price}
+                onChange={(e) => setItems(items.map((x, i) => (i === idx ? { ...x, price: Number(e.target.value) } : x)))}
+              />
+              <button className="x" onClick={() => setItems(items.filter((_, i) => i !== idx))}>✕</button>
+            </div>
+          ))}
+          <div className="item-row">
+            <select className="name" value={addId} onChange={(e) => setAddId(e.target.value)}>
+              <option value="">—</option>
+              {services.map((s) => (
+                <option key={s.id} value={s.id}>{lang === 'zh' ? s.nameZh : s.nameEn}</option>
+              ))}
+            </select>
+            <button className="btn" onClick={addItem}>{t('admin.addItem')}</button>
+          </div>
+          <p>
+            <button className="btn btn-primary" onClick={saveItems}>{t('admin.saveItems')}</button>{' '}
+            <span className="success">{msg}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
