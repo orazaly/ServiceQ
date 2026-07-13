@@ -3,6 +3,8 @@ import { requireAdmin } from '../auth.js';
 import { normalizePhone } from './intake.js';
 import { orderJson } from '../serialize.js';
 
+const escapeLike = (s) => s.replace(/[\\%_]/g, (c) => '\\' + c);
+
 function vehiclesFor(db, customerId) {
   return db.prepare('SELECT * FROM vehicles WHERE customer_id = ? ORDER BY id').all(customerId)
     .map((v) => ({ id: v.id, makeModel: v.make_model, size: v.size }));
@@ -20,12 +22,12 @@ export function adminCustomerRoutes(db) {
   router.use(requireAdmin);
 
   router.get('/', (req, res) => {
-    const q = String(req.query.search || '').trim();
+    const q = typeof req.query.search === 'string' ? req.query.search.trim() : '';
     const rows = q
       ? db.prepare(`
           SELECT * FROM customers
-          WHERE name LIKE '%' || ? || '%' OR phone LIKE '%' || ? || '%'
-          ORDER BY name LIMIT 50`).all(q, q.replace(/\D/g, '') || q)
+          WHERE name LIKE '%' || ? || '%' ESCAPE '\\' OR phone LIKE '%' || ? || '%' ESCAPE '\\'
+          ORDER BY name LIMIT 50`).all(escapeLike(q), escapeLike(q.replace(/\D/g, '') || q))
       : db.prepare('SELECT * FROM customers ORDER BY created_at DESC, id DESC LIMIT 50').all();
     res.json(rows.map((r) => customerJson(db, r)));
   });
@@ -60,18 +62,20 @@ export function adminCustomerRoutes(db) {
     const id = Number(req.params.id);
     const row = db.prepare('SELECT * FROM customers WHERE id = ?').get(id);
     if (!row) return res.status(404).json({ error: 'Customer not found' });
-    const name = req.body?.name !== undefined ? String(req.body.name).trim() : row.name;
+    const b = req.body || {};
+    const name = b.name === undefined ? row.name : b.name === null ? '' : String(b.name).trim();
     if (!name) return res.status(400).json({ error: 'Name is required' });
     let phone = row.phone;
-    if (req.body?.phone !== undefined) {
-      phone = normalizePhone(req.body.phone);
+    if (b.phone !== undefined) {
+      phone = normalizePhone(b.phone);
       if (!phone) return res.status(400).json({ error: 'Valid phone is required' });
       if (db.prepare('SELECT id FROM customers WHERE phone = ? AND id != ?').get(phone, id)) {
         return res.status(409).json({ error: 'A customer with this phone already exists' });
       }
     }
-    const email = req.body?.email !== undefined ? String(req.body.email).trim() || null : row.email;
-    const notes = req.body?.notes !== undefined ? String(req.body.notes).trim() || null : row.notes;
+    const clean = (v, prev) => (v === undefined ? prev : v === null ? null : String(v).trim() || null);
+    const email = clean(b.email, row.email);
+    const notes = clean(b.notes, row.notes);
     db.prepare('UPDATE customers SET name = ?, phone = ?, email = ?, notes = ? WHERE id = ?')
       .run(name, phone, email, notes, id);
     res.json(customerJson(db, db.prepare('SELECT * FROM customers WHERE id = ?').get(id)));

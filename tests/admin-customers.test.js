@@ -54,4 +54,25 @@ describe('admin customers API', () => {
     const clash = await agent.patch(`/api/admin/customers/${b.id}`).send({ phone: '647 000 0001' });
     expect(clash.status).toBe(409);
   });
+
+  it('clears email and notes with explicit null and rejects null name', async () => {
+    const agent = await loginAgent(app);
+    const c = (await agent.post('/api/admin/customers').send({ name: 'C', phone: '6470000009', email: 'c@x.com', notes: 'vip' })).body;
+    const cleared = await agent.patch(`/api/admin/customers/${c.id}`).send({ email: null, notes: null });
+    expect(cleared.body.email).toBeNull();
+    expect(cleared.body.notes).toBeNull();
+    expect((await agent.patch(`/api/admin/customers/${c.id}`).send({ name: null })).status).toBe(400);
+    expect((await agent.patch('/api/admin/customers/9999').send({ name: 'X' })).status).toBe(404);
+  });
+
+  it('handles hostile search values without crashing and treats wildcards literally', async () => {
+    const agent = await loginAgent(app);
+    await agent.post('/api/admin/customers').send({ name: 'Percent Test', phone: '6470000008' });
+    const objSearch = await agent.get('/api/admin/customers?search[toString]=x');
+    expect(objSearch.status).toBe(200);
+    expect(Array.isArray(objSearch.body)).toBe(true);
+    const wildcard = await agent.get('/api/admin/customers?search=' + encodeURIComponent('%'));
+    expect(wildcard.status).toBe(200);
+    expect(wildcard.body).toEqual([]);
+  });
 });
