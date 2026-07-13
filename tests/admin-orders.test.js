@@ -78,4 +78,25 @@ describe('admin orders API', () => {
       items: [{ nameEn: 'X', nameZh: 'X', price: -5 }],
     })).status).toBe(400);
   });
+
+  it('rejects malformed or unknown serviceId values on item replacement', async () => {
+    const { body } = await submitOrder(app, db);
+    const agent = await loginAgent(app);
+    const put = (items) => agent.put(`/api/admin/orders/${body.orderId}/items`).send({ items });
+    expect((await put([{ serviceId: {}, nameEn: 'X', nameZh: 'X', price: 10 }])).status).toBe(400);
+    expect((await put([{ serviceId: ['1'], nameEn: 'X', nameZh: 'X', price: 10 }])).status).toBe(400);
+    expect((await put([{ serviceId: 999999, nameEn: 'X', nameZh: 'X', price: 10 }])).status).toBe(400);
+    expect((await agent.put('/api/admin/orders/9999/items').send({ items: [{ nameEn: 'X', nameZh: 'X', price: 1 }] })).status).toBe(404);
+  });
+
+  it('clears staff notes when null or blank is sent', async () => {
+    const { body } = await submitOrder(app, db);
+    const agent = await loginAgent(app);
+    await agent.patch(`/api/admin/orders/${body.orderId}`).send({ staffNotes: 'keep me' });
+    let res = await agent.patch(`/api/admin/orders/${body.orderId}`).send({ staffNotes: '   ' });
+    expect(res.body.staffNotes).toBeNull();
+    await agent.patch(`/api/admin/orders/${body.orderId}`).send({ staffNotes: 'again' });
+    res = await agent.patch(`/api/admin/orders/${body.orderId}`).send({ staffNotes: null });
+    expect(res.body.staffNotes).toBeNull();
+  });
 });

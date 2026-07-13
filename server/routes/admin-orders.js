@@ -36,7 +36,8 @@ export function adminOrderRoutes(db) {
         WHERE id = ?`).run(status, status, id);
     }
     if (staffNotes !== undefined) {
-      db.prepare('UPDATE orders SET staff_notes = ? WHERE id = ?').run(String(staffNotes).trim() || null, id);
+      const cleaned = staffNotes === null ? null : String(staffNotes).trim() || null;
+      db.prepare('UPDATE orders SET staff_notes = ? WHERE id = ?').run(cleaned, id);
     }
     res.json(orderJson(db, id));
   });
@@ -55,6 +56,15 @@ export function adminOrderRoutes(db) {
       if (typeof it.price !== 'number' || Number.isNaN(it.price) || it.price < 0) {
         return res.status(400).json({ error: 'Item price must be a non-negative number' });
       }
+      if (it.serviceId != null && !Number.isInteger(it.serviceId)) {
+        return res.status(400).json({ error: 'Item serviceId must be an integer or null' });
+      }
+    }
+    const refIds = [...new Set(items.map((it) => it.serviceId).filter((v) => v != null))];
+    if (refIds.length > 0) {
+      const placeholders = refIds.map(() => '?').join(',');
+      const found = db.prepare(`SELECT COUNT(*) AS n FROM services WHERE id IN (${placeholders})`).get(...refIds).n;
+      if (found !== refIds.length) return res.status(400).json({ error: 'Unknown service referenced by an item' });
     }
     db.transaction(() => {
       db.prepare('DELETE FROM order_items WHERE order_id = ?').run(id);
