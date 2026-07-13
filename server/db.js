@@ -58,6 +58,17 @@ CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT
 );
+CREATE TABLE IF NOT EXISTS memberships (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  customer_id INTEGER NOT NULL REFERENCES customers(id),
+  vehicle_id INTEGER REFERENCES vehicles(id),
+  plan_amount REAL,
+  start_date TEXT,
+  end_date TEXT,
+  remaining_services TEXT,
+  notes TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
 `;
 
 export function createDb(dbPath) {
