@@ -6,6 +6,8 @@ import CustomerStep from './CustomerStep.jsx';
 import VehicleStep from './VehicleStep.jsx';
 import MenuStep from './MenuStep.jsx';
 import ReviewStep from './ReviewStep.jsx';
+import InspectionStep from './InspectionStep.jsx';
+import SignoffStep from './SignoffStep.jsx';
 import DoneScreen from './DoneScreen.jsx';
 
 const emptyCustomer = { id: null, name: '', phone: '', email: '', hasMembership: false, vehicles: [] };
@@ -19,6 +21,8 @@ export default function KioskApp() {
   const [existing, setExisting] = useState(false);
   const [vehicle, setVehicle] = useState({ makeModel: '', make: '', model: '', size: null });
   const [cart, setCart] = useState([]);
+  const [photos, setPhotos] = useState([]);
+  const [inspectionNotes, setInspectionNotes] = useState('');
   const [ticket, setTicket] = useState(null);
 
   useEffect(() => { api('/api/admin/me').then((m) => setAuthed(!!m.loggedIn)).catch(() => setAuthed(false)); }, []);
@@ -31,6 +35,9 @@ export default function KioskApp() {
     setExisting(false);
     setVehicle({ makeModel: '', make: '', model: '', size: null });
     setCart([]);
+    photos.forEach((p) => URL.revokeObjectURL(p.url));
+    setPhotos([]);
+    setInspectionNotes('');
     setTicket(null);
     setStep('phone');
   };
@@ -66,7 +73,13 @@ export default function KioskApp() {
     return <MenuStep services={services} vehicle={vehicle} cart={cart} setCart={setCart} onBack={() => setStep('customer')} onNext={() => setStep('review')} />;
   }
   if (step === 'review') {
-    return <ReviewStep services={services} customer={customer} vehicle={vehicle} cart={cart} setCart={setCart} onBack={() => setStep('menu')} onDone={(orderId) => { setTicket(orderId); setStep('done'); }} />;
+    return <ReviewStep services={services} customer={customer} vehicle={vehicle} cart={cart} setCart={setCart} onBack={() => setStep('menu')} onNext={() => setStep('inspection')} />;
+  }
+  if (step === 'inspection') {
+    return <InspectionStep photos={photos} setPhotos={setPhotos} notes={inspectionNotes} setNotes={setInspectionNotes} onBack={() => setStep('review')} onNext={() => setStep('signoff')} />;
+  }
+  if (step === 'signoff') {
+    return <SignoffStep services={services} customer={customer} vehicle={vehicle} cart={cart} photos={photos} inspectionNotes={inspectionNotes} onBack={() => setStep('inspection')} onDone={(orderId) => { setTicket(orderId); setStep('done'); }} />;
   }
   return <DoneScreen ticket={ticket} onNew={reset} />;
 }

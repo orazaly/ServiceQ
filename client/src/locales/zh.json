@@ -60,7 +60,12 @@
     "angleRight": "右侧",
     "addPhoto": "添加照片",
     "inspectionNotes": "检查备注",
-    "inspectionNotesPlaceholder": "例如：左门凹陷、挡风玻璃开裂"
+    "inspectionNotesPlaceholder": "例如：左门凹陷、挡风玻璃开裂",
+    "signoff": "确认并签名",
+    "completeCheckIn": "完成登记",
+    "clearSignature": "清除",
+    "signHere": "客户签名",
+    "errSign": "请签名后继续。"
   },
   "admin": {
     "login": "管理员登录",

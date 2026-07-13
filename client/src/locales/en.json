@@ -60,7 +60,12 @@
     "angleRight": "Right",
     "addPhoto": "Add photo",
     "inspectionNotes": "Inspection notes",
-    "inspectionNotesPlaceholder": "e.g. dent on left door, cracked windshield"
+    "inspectionNotesPlaceholder": "e.g. dent on left door, cracked windshield",
+    "signoff": "Review & Sign",
+    "completeCheckIn": "Complete Check-In",
+    "clearSignature": "Clear",
+    "signHere": "Customer signature",
+    "errSign": "Please sign to continue."
   },
   "admin": {
     "login": "Admin Login",
