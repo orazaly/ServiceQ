@@ -1,10 +1,11 @@
+import path from 'node:path';
 import express from 'express';
 import { requireAdmin } from '../auth.js';
 import { orderJson } from '../serialize.js';
 
 const STATUSES = ['waiting', 'in_progress', 'done', 'cancelled'];
 
-export function adminOrderRoutes(db) {
+export function adminOrderRoutes(db, { uploadsDir } = {}) {
   const router = express.Router();
   router.use(requireAdmin);
 
@@ -19,7 +20,23 @@ export function adminOrderRoutes(db) {
   router.get('/:id', (req, res) => {
     const order = orderJson(db, Number(req.params.id));
     if (!order) return res.status(404).json({ error: 'Order not found' });
-    res.json(order);
+    const photos = db.prepare('SELECT id, label, sort_order FROM order_photos WHERE order_id = ? ORDER BY sort_order, id')
+      .all(order.id)
+      .map((p) => ({ id: p.id, label: p.label, sortOrder: p.sort_order }));
+    res.json({ ...order, photos });
+  });
+
+  router.get('/:id/signature', (req, res) => {
+    const row = db.prepare('SELECT signature_path FROM orders WHERE id = ?').get(Number(req.params.id));
+    if (!row?.signature_path) return res.status(404).json({ error: 'Not found' });
+    res.sendFile(path.resolve(uploadsDir, row.signature_path));
+  });
+
+  router.get('/:id/photos/:photoId', (req, res) => {
+    const row = db.prepare('SELECT file_path FROM order_photos WHERE id = ? AND order_id = ?')
+      .get(Number(req.params.photoId), Number(req.params.id));
+    if (!row) return res.status(404).json({ error: 'Not found' });
+    res.sendFile(path.resolve(uploadsDir, row.file_path));
   });
 
   router.patch('/:id', (req, res) => {
