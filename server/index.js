@@ -15,7 +15,10 @@ const db = createDb(path.join(dataDir, demo ? 'demo.db' : 'yst.db'));
 if (demo) seedDemo(db);
 
 const logger = createLogger(path.join(dataDir, 'logs'));
-const app = createApp(db, { logger, serveClient: true, sessionClear: true });
+const app = createApp(db, {
+  logger, serveClient: true, sessionClear: true,
+  uploadsDir: path.join(dataDir, 'uploads'),
+});
 const port = process.env.PORT || 3000;
 
 function lanIp() {
