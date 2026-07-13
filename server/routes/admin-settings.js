@@ -7,6 +7,8 @@ const settingsJson = (db) => ({
   shopName: getSetting(db, 'shop_name'),
   defaultLanguage: getSetting(db, 'default_language'),
   passwordChanged: getSetting(db, 'password_changed') === '1',
+  disclaimerEn: getSetting(db, 'disclaimer_en'),
+  disclaimerZh: getSetting(db, 'disclaimer_zh'),
 });
 
 export function adminSettingsRoutes(db) {
@@ -26,6 +28,14 @@ export function adminSettingsRoutes(db) {
     if (b.defaultLanguage !== undefined) {
       if (!['en', 'zh'].includes(b.defaultLanguage)) return res.status(400).json({ error: 'Invalid language' });
       setSetting(db, 'default_language', b.defaultLanguage);
+    }
+    for (const [field, key] of [['disclaimerEn', 'disclaimer_en'], ['disclaimerZh', 'disclaimer_zh']]) {
+      if (b[field] !== undefined) {
+        if (typeof b[field] !== 'string' || !b[field].trim()) {
+          return res.status(400).json({ error: 'Disclaimer text cannot be empty' });
+        }
+        setSetting(db, key, b[field].trim());
+      }
     }
     res.json(settingsJson(db));
   });

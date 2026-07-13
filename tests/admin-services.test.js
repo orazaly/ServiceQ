@@ -64,7 +64,7 @@ describe('admin settings API', () => {
   it('reads and updates settings', async () => {
     const agent = await loginAgent(app);
     const before = await agent.get('/api/admin/settings');
-    expect(before.body).toEqual({ shopName: 'YST Detailing', defaultLanguage: 'en', passwordChanged: false });
+    expect(before.body).toMatchObject({ shopName: 'YST Detailing', defaultLanguage: 'en', passwordChanged: false });
     const after = await agent.patch('/api/admin/settings').send({ shopName: 'YST Detailing 2', defaultLanguage: 'zh' });
     expect(after.body.shopName).toBe('YST Detailing 2');
     expect(after.body.defaultLanguage).toBe('zh');
