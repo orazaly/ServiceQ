@@ -45,3 +45,28 @@ it('requires auth for files', async () => {
   const id = created.body.orderId;
   expect((await request(app).get(`/api/admin/orders/${id}/signature`)).status).toBe(401);
 });
+
+it('does not serve a photo through a different order id', async () => {
+  const agent = await loginAgent(app);
+  const orderA = await postOrder(agent, payload(), { photos: [{ buffer: PNG, label: 'front' }] });
+  const orderB = await postOrder(agent, payload(), { photos: [{ buffer: PNG, label: 'front' }] });
+  const idA = orderA.body.orderId;
+  const idB = orderB.body.orderId;
+
+  const detailA = await agent.get(`/api/admin/orders/${idA}`);
+  const detailB = await agent.get(`/api/admin/orders/${idB}`);
+  const photoIdA = detailA.body.photos[0].id;
+  const photoIdB = detailB.body.photos[0].id;
+
+  expect((await agent.get(`/api/admin/orders/${idA}/photos/${photoIdB}`)).status).toBe(404);
+  expect((await agent.get(`/api/admin/orders/${idB}/photos/${photoIdA}`)).status).toBe(404);
+});
+
+it('requires auth for the photo route', async () => {
+  const agent = await loginAgent(app);
+  const created = await postOrder(agent, payload(), { photos: [{ buffer: PNG, label: 'front' }] });
+  const id = created.body.orderId;
+  const detail = await agent.get(`/api/admin/orders/${id}`);
+  const photoId = detail.body.photos[0].id;
+  expect((await request(app).get(`/api/admin/orders/${id}/photos/${photoId}`)).status).toBe(401);
+});
