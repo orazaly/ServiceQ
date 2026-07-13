@@ -733,7 +733,7 @@ Expected: succeeds.
 
 - [ ] **Step 7: Manual verification (both paths)**
 
-`npm run dev`, open `/`, log in. New customer: enter a fresh phone → name screen → vehicle → menu → review → check in → ticket. Returning: enter `6479731413` (demo Ronny Chen) → see saved Tesla Model 3 + pick it → jumps to menu → check in. Confirm the order shows in `/admin`. Stop the server.
+`npm run dev`, open `/`, log in. New customer: enter a fresh phone → name screen → vehicle → menu → review → check in → ticket. Returning: enter `4379731413` (demo Ronny Chen) → see saved Tesla Model 3 + pick it → jumps to menu → check in. Confirm the order shows in `/admin`. Stop the server.
 
 - [ ] **Step 8: Commit**
 
@@ -2189,7 +2189,7 @@ Expected: succeeds with no errors.
 Run `npm run dev`. In a browser:
 1. Load `/` → login → phone screen.
 2. New customer: new phone → name → Vehicle (type-ahead make/model) → Services → Review → Inspection (attach a photo, add notes) → Sign-off (disclaimer visible, draw signature) → Complete → ticket.
-3. Returning customer: phone `6479731413` → saved Tesla Model 3 → pick it → straight to Services → finish.
+3. Returning customer: phone `4379731413` → saved Tesla Model 3 → pick it → straight to Services → finish.
 4. `/admin` → open the new order → Inspection panel shows photo, signature, notes, disclaimer.
 5. Confirm the demo "done" order (Adam Park) shows the seeded inspection note.
 
