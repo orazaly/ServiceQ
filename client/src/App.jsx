@@ -1,4 +1,5 @@
 import { Routes, Route } from 'react-router-dom';
+import KioskApp from './kiosk/KioskApp.jsx';
 import { useI18n } from './i18n.jsx';
 
 function Placeholder({ label }) {
@@ -17,7 +18,7 @@ function Placeholder({ label }) {
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Placeholder label="Kiosk" />} />
+      <Route path="/" element={<KioskApp />} />
       <Route path="/admin/*" element={<Placeholder label="Admin" />} />
     </Routes>
   );
